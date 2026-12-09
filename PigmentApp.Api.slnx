@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/PigmentApp.Api/PigmentApp.Api.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PigmentApp.Api.Tests/PigmentApp.Api.Tests.csproj" />
+  </Folder>
 </Solution>
