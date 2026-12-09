@@ -151,25 +151,43 @@ public class DependencyInjectionTests
     }
 
     [Fact]
-    public async Task AddPigment_NoKeyConfigured_HostStartThrowsOptionsValidationException()
+    public async Task AddPigment_NoKeyConfigured_HostStartsAndClientsResolve()
     {
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
         builder.Services.AddPigment(_ => { });
         using var host = builder.Build();
 
-        var ex = await Assert.ThrowsAsync<OptionsValidationException>(() => host.StartAsync());
+        await host.StartAsync();
 
-        Assert.Contains(ex.Failures, f => f.Contains("ApiKey", StringComparison.Ordinal));
+        AssertAllClientsResolve(host.Services);
+        await host.StopAsync();
     }
 
     [Fact]
-    public async Task HostApplicationBuilder_AddPigment_NoConfiguration_HostStartThrows()
+    public async Task HostApplicationBuilder_AddPigment_NoConfiguration_HostStartsAndClientsResolve()
     {
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
         builder.AddPigment();
         using var host = builder.Build();
 
-        await Assert.ThrowsAsync<OptionsValidationException>(() => host.StartAsync());
+        await host.StartAsync();
+
+        AssertAllClientsResolve(host.Services);
+        await host.StopAsync();
+    }
+
+    [Fact]
+    public async Task AddPigment_NoKeyConfigured_RequestThrowsBeforeSending()
+    {
+        var handler = StubHttpHandler.WithJson("[]");
+        var services = new ServiceCollection();
+        services.AddPigment(_ => { }).ConfigurePrimaryHttpMessageHandler(() => handler);
+
+        await using var provider = services.BuildServiceProvider();
+        var metadata = provider.GetRequiredService<IPigmentMetadataClient>();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => metadata.GetApplicationsAsync());
+        Assert.Empty(handler.Requests);
     }
 
     [Fact]

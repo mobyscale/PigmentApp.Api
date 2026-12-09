@@ -13,12 +13,8 @@ internal sealed class PigmentOptionsValidator : IValidateOptions<PigmentOptions>
             (failures ??= []).Add($"{nameof(PigmentOptions.BaseAddress)} must be an absolute URI.");
         }
 
-        string?[] keys = [options.ApiKey, options.ImportApiKey, options.ExportApiKey, options.MetadataApiKey, options.FilesApiKey, options.DataFlowsApiKey];
-        if (keys.All(string.IsNullOrWhiteSpace))
-        {
-            (failures ??= []).Add($"Set {nameof(PigmentOptions.ApiKey)} or one or more scoped API keys.");
-        }
-
+        // API keys are not validated here. PigmentOptions.GetApiKey checks them when a request is sent,
+        // so an app can start without a key and turn off its Pigment features.
         if (options.PollingInterval <= TimeSpan.Zero)
         {
             (failures ??= []).Add($"{nameof(PigmentOptions.PollingInterval)} must be greater than zero.");

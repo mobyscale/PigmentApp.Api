@@ -56,7 +56,7 @@ Other ways to register the client:
 | `IPigmentDataFlowsClient` | List and trigger Data Flows, execution status | Data Flows |
 | `IPigmentFilesClient` | Upload, list and download files | Files |
 
-The options are validated when the host starts.
+`BaseAddress` and `PollingInterval` are validated when the host starts. The API key is checked when a request is sent. So an app can start with no key and turn off its Pigment features. A request for an API that has no key throws `InvalidOperationException` before it is sent.
 
 ### API keys
 

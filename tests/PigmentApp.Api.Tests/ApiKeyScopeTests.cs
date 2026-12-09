@@ -135,20 +135,41 @@ public class ApiKeyScopeTests
         Assert.Equal("Bearer export-key", handler.Requests[1].Header("Authorization"));
     }
 
-    [Fact]
-    public void Constructor_NoKeyConfigured_ThrowsArgumentException()
+    [Theory]
+    [MemberData(nameof(AllApis))]
+    public async Task NoKeyConfigured_ThrowsBeforeSendingRequest(Api api)
     {
-        var ex = Assert.Throws<ArgumentException>(() => new PigmentClient(new HttpClient(new StubHttpHandler()), new PigmentOptions()));
+        var handler = HandlerFor(api);
+        var client = CreateClient(handler, _ => { });
 
-        Assert.Equal("options", ex.ParamName);
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => CallAsync(client, api));
+
+        Assert.Contains("ApiKey", ex.Message, StringComparison.Ordinal);
+        Assert.Empty(handler.Requests);
+    }
+
+    [Theory]
+    [MemberData(nameof(AllApis))]
+    public async Task OnlyWhitespaceKeys_ThrowsBeforeSendingRequest(Api api)
+    {
+        var handler = HandlerFor(api);
+        var client = CreateClient(handler, o =>
+        {
+            o.ApiKey = " ";
+            SetScopedKey(o, api, "");
+        });
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => CallAsync(client, api));
+
+        Assert.Empty(handler.Requests);
     }
 
     [Fact]
-    public void Constructor_OnlyWhitespaceKeys_ThrowsArgumentException()
+    public void Constructor_NoKeyConfigured_Succeeds()
     {
-        var options = new PigmentOptions { ApiKey = " ", ImportApiKey = "" };
+        var client = new PigmentClient(new HttpClient(new StubHttpHandler()), new PigmentOptions());
 
-        Assert.Throws<ArgumentException>(() => new PigmentClient(new HttpClient(new StubHttpHandler()), options));
+        Assert.NotNull(client.Exports);
     }
 
     [Fact]
