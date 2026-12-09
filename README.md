@@ -83,6 +83,8 @@ A Pigment API key has one scope. If you have one key for each API, set the scope
 
 ### Resilience and timeouts
 
+The client uses HTTP/2, because Pigment can cut off streamed exports on HTTP/1.x with no error.
+
 `AddPigment` returns the `IHttpClientBuilder`, so you can add handlers. For example, with [Microsoft.Extensions.Http.Resilience](https://www.nuget.org/packages/Microsoft.Extensions.Http.Resilience):
 
 ```csharp

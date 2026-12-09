@@ -8,7 +8,9 @@ internal sealed record RecordedRequest(
     Uri Uri,
     IReadOnlyDictionary<string, string> Headers,
     IReadOnlyDictionary<string, string> ContentHeaders,
-    byte[]? BodyBytes)
+    byte[]? BodyBytes,
+    Version Version,
+    HttpVersionPolicy VersionPolicy)
 {
     public string? Body => BodyBytes is null ? null : Encoding.UTF8.GetString(BodyBytes);
 
@@ -66,7 +68,9 @@ internal sealed class StubHttpHandler : HttpMessageHandler
             request.Headers.ToDictionary(h => h.Key, h => string.Join(", ", h.Value), StringComparer.OrdinalIgnoreCase),
             request.Content?.Headers.ToDictionary(h => h.Key, h => string.Join(", ", h.Value), StringComparer.OrdinalIgnoreCase)
                 ?? new Dictionary<string, string>(),
-            body));
+            body,
+            request.Version,
+            request.VersionPolicy));
 
         if (_queue.Count > 0)
         {
