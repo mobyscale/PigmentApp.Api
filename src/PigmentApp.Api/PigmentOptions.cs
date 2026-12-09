@@ -7,6 +7,8 @@ namespace PigmentApp.Api;
 /// Pigment API keys are scoped to one API type. Set <see cref="ApiKey"/> to use one key for all requests,
 /// or set the scoped keys (for example <see cref="ImportApiKey"/>) to use a different key for each API.
 /// A scoped key takes precedence over <see cref="ApiKey"/>.
+/// The keys are checked when a request is sent, not at startup: a request for an API with no key throws
+/// <see cref="InvalidOperationException"/> before it is sent.
 /// </remarks>
 public sealed class PigmentOptions
 {

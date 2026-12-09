@@ -33,9 +33,13 @@ public sealed class PigmentClient : IPigmentClient
     internal const string HttpClientName = "PigmentApp.Api";
 
     /// <summary>Initializes a new instance of the <see cref="PigmentClient"/> class.</summary>
+    /// <remarks>
+    /// The client does not require an API key when it is created. A request throws
+    /// <see cref="InvalidOperationException"/> if no key is configured for its API.
+    /// </remarks>
     /// <param name="httpClient">The HTTP client to send requests with. The client does not dispose it.</param>
     /// <param name="options">The client settings.</param>
-    /// <exception cref="ArgumentException">The settings are not valid.</exception>
+    /// <exception cref="ArgumentException"><see cref="PigmentOptions.BaseAddress"/> or <see cref="PigmentOptions.PollingInterval"/> is not valid.</exception>
     public PigmentClient(HttpClient httpClient, PigmentOptions options)
     {
         ArgumentNullException.ThrowIfNull(httpClient);

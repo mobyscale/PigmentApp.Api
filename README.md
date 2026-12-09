@@ -56,7 +56,7 @@ Other ways to register the client:
 | `IPigmentDataFlowsClient` | List and trigger Data Flows, execution status | Data Flows |
 | `IPigmentFilesClient` | Upload, list and download files | Files |
 
-The options are validated when the host starts.
+`BaseAddress` and `PollingInterval` are validated when the host starts. The API key is checked when a request is sent. So an app can start with no key and turn off its Pigment features. A request for an API that has no key throws `InvalidOperationException` before it is sent.
 
 ### API keys
 
@@ -82,6 +82,8 @@ A Pigment API key has one scope. If you have one key for each API, set the scope
 | `PollingInterval` | `00:00:05` | The time between status requests in `WaitForCompletionAsync` |
 
 ### Resilience and timeouts
+
+The client uses HTTP/2, because Pigment can cut off streamed exports on HTTP/1.x with no error.
 
 `AddPigment` returns the `IHttpClientBuilder`, so you can add handlers. For example, with [Microsoft.Extensions.Http.Resilience](https://www.nuget.org/packages/Microsoft.Extensions.Http.Resilience):
 

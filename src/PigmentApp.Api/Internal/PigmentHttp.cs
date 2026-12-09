@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
@@ -88,6 +89,11 @@ internal sealed class PigmentHttp
     {
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Options.GetApiKey(scope));
         request.Headers.UserAgent.Add(UserAgent);
+
+        // On HTTP/1.x, Pigment can end a streamed export early with no error, which looks like a complete CSV.
+        // RequestVersionOrHigher fails instead of silently falling back to HTTP/1.1.
+        request.Version = HttpVersion.Version20;
+        request.VersionPolicy = HttpVersionPolicy.RequestVersionOrHigher;
 
         var response = await _httpClient.SendAsync(request, completionOption, cancellationToken).ConfigureAwait(false);
         if (response.IsSuccessStatusCode)
